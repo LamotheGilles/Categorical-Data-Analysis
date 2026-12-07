@@ -8456,9 +8456,71 @@ In this example, we discuss a few diagnostic tools. The most general tool for a 
 <b>Deviance Residuals:</b> We can consider the residual deviance for a model as a sum of squares, i.e. Res. Deviance \(=\sum_{i=1}^n r_i^2\). The value $r_i$ is the deviance residual. (We usually attribute a sign to the residual as follows: \(\mbox{sign}(y_i-\hat{
 \mu}_i\).)
 
+Here, 
+\[
+r_i = \operatorname{sign}(y_i-\hat\mu_i) \sqrt{d_i},
+\]
+where $where d_i is the individual contribution to the deviance.$
+
 <BR><BR>
 
+<b> Comment:</b> Deviance residuals play the same role for generalized linear models that ordinary residuals play for linear regression. Large absolute values indicate observations that are poorly explained by the fitted model.
+
+
+<BR><BR>
+
+
+
 <b>Half-normal plot and Residual plot:</b> A half-normal plot of the deviance residuals with a simulated envelop is useful for examining the adequacy of the model of the binomial model. It can also be used to identify outlying values, and overdispersion. A plot of the residuals against the fitted values (i.e. the estimated probabilities for a binomial regression model) with an overlay of a loess smooth curve can be useful to identify inadequacies of the model. It can be useful to identify a miss specification of the model.
+
+
+<BR><BR>
+
+<B>Good fit:</b>
+<ul><li> points follow the envelope
+<li> no systematic departures
+</ul>
+<b>Model misspecification:</b>
+<ul>
+<li>points trend outside the envelope
+<li> curvature
+</ul>
+<b> Outliers:</b>
+<ul>
+<li> isolated points outside the envelope
+</ul>
+<b>Overdispersion</b>
+<ul>
+<li> many points outside the envelope
+<li> envelope too narrow compared with observed residuals
+</ul>
+
+<BR><BR>
+
+<b></b>
+
+<b>Residual versus the fitted values:</b>
+
+
+For a generalized linear model, the deviance residuals satisfy
+
+\[
+E(r_i)\approx 0
+\]
+when the model is correctly specified. Consequently, if the fitted model is adequate, the residuals should fluctuate randomly around zero and should not exhibit any systematic pattern.
+
+<BR><BR>
+
+To assess this, we plot the deviance residuals against the fitted values \(\hat{\mu}_i\)​. Since the scatterplot may be noisy, a nonparametric smooth curve (such as a loess smoother) is often superimposed on the plot.
+
+<BR><BR>
+
+If the model is correctly specified, the loess curve should remain approximately horizontal and close to zero. Systematic departures from a horizontal line suggest that the mean structure has not been adequately modeled. Thus, the residual plot can be used to identify model misspecification and suggest possible remedial measures.
+
+
+<BR><BR>
+
+
 
 <BR><BR>
 
@@ -8466,7 +8528,7 @@ In this example, we discuss a few diagnostic tools. The most general tool for a 
 
 <BR><BR>
 
-<img src="./plots/hnp1.png" alt="half-normal plot coupon" >
+<img src="./plots/hnpCoupon.png" alt="half-normal plot coupon" >
 
 <BR><BR>
 
@@ -8505,6 +8567,12 @@ abline(h=0,col="red")
 
 <BR><BR>
 
+<b>Diagnostics disagreeing</b> Half-normal plot: looks fine; Residual plot: strong trend.  <b>No diagnostic is perfect. Good practice is to use several complementary tools. </b>
+
+
+
+<BR><BR>
+
 <img src="./plots/hnp2.png" alt="half-normal plot coupon" >
 
 <BR><BR>
@@ -8524,6 +8592,41 @@ abline(h=0,col="red")
 
 <BR><BR>
 
+<b>How is a half-normal plot constructed?</b>
+Suppose the fitted model is correct. Then the deviance residuals should behave like random noise and should not contain any systematic structure. To assess this, we first compute the absolute values of the deviance residuals,
+\[
+|r_1|, |r_2|, \ldots, |r_n|
+\]
+and sort them from smallest to largest. These ordered residuals are then plotted against the expected order statistics of a half-normal distribution, which can be approximated with 
+\[
+\Phi^{-1}\left( \frac{i+n-1/8}{2n+1/2}  \right),
+\]
+see McCullagh and Nelder (1989).  Obtaining the simulated envelope for a half-normal plot is simple and consists of
+<ol>
+<li> fitting a model;
+<li>  extracting model diagnostics and calculating sorted absolute values;
+<li>  simulating 99 (or more) response variables using the same model matrix, error distri
+bution and parameter estimates;
+<li>  fitting the same model to each simulated response variable and extracting the same
+model diagnostics, and again sorting the absolute values;
+<li>  computing the desired percentiles (e.g., 2.5 and 97.5) of the simulated diagnostic values
+at each value of the expected order statistic and using these to form the envelope.
+</ol>
+
+(Refer to:  Half-Normal Plots and Overdispersed Models in R: The hnp Package, by Rafael A Moral,  John Hinde, and  Clarice G B Demétrio.)
+
+<BR><BR>
+
+<b>Interpretation:</b>
+
+<ul><li> Most points inside the envelope: model appears adequate.
+<li> A few isolated points outside the envelope: possible outliers.
+<li> Systematic departures from the envelope: possible model misspecification.
+<li> Many points outside the envelope: possible overdispersion.
+</ul>
+
+<BR><BR>
+
 <b>Ramsey's RESET:</b> RESET is regression specification error test. It is an approximate test. To identify non-linear effects, we could include higher order terms. However, this would increase the number of parameters to estimate, which would make the model more variable. In 1969, Ramsey suggested to fit the model (for linear models), and to include the square and the cube of the fitted values in the model. This would only increase the number of degrees of freedom by 2. The RESET test is to test for the significance of these added terms which are higher order functions of the predictors. If they are significant, then we have evidence that there are non-linear effects, and the model is miss specified. These ideas also work for a generalized linear model. But instead of using the fitted values which are at the level of the response, we should use the estimated link.
 
 <BR><BR>
@@ -8532,7 +8635,7 @@ Reference: Ramsey, J. B. (1969). "Tests for Specification Errors in Classical Li
 
 <BR><BR>
 
-To implement, we Ramsey's RESET, we fit the logistic model, we obtained the estimated link for each observation. We added the square and the cube of the link to the model. We compared the full model with the added higher order effects to our model with a likelihood ratio test. According to Ramsey's RESET, there is significant evidence that the model is miss specified (\(X^2(2)=45.399, p<.0001\)).
+To implement, we use Ramsey's RESET, we fit the logistic model, we obtained the estimated link for each observation. We added the square and the cube of the link to the model. We compared the full model with the added higher order effects to our model with a likelihood ratio test. According to Ramsey's RESET, there is significant evidence that the model is miss specified (\(\mbox{DEV}(2)=45.399, p<.0001\)).
 
 <pre>
 > model<-glm(Venture.Capital~log(Face.Value)+
@@ -8650,12 +8753,22 @@ Model 2: Venture.Capital ~ poly(log(Face.Value), 3, raw = TRUE) + poly(log(Numbe
 
 <BR><BR><BR>
 
-<b>Overdispersion:</b> With a binomial regression model, we are assuming that all observations with the same values of the predictors are a result of a binomial experiment with the same probability of success \(\pi(x)\). However, if we missing important predictors, then this probability of success might not be fixed. This will often manifest itself as overdispersion, i.e. the variance is larger than expected. This is also true, for a Poisson regression model. We are assuming that the count with the same values for the predictors, are Poisson random variables with the same rate (i.e. mean) parameter. But, if we are missing important predictors, then these observations might not have the same rate, causing overdispersion.  
+<b>Overdispersion:</b> With a binomial regression model, we are assuming that all observations with the same values of the predictors are a result of a binomial experiment with the same probability of success \(\pi(x)\). However, if we  are missing important predictors, then this probability of success might not be fixed. This will often manifest itself as overdispersion, i.e. the variance is larger than expected. This is also true, for a Poisson regression model. We are assuming that the count with the same values for the predictors, are Poisson random variables with the same rate (i.e. mean) parameter. But, if we are missing important predictors, then these observations might not have the same rate, causing overdispersion.  
 
 <BR><BR>
 
-We can often identify overdispersion with the half-normal plot of the deviance residuals. Another, it to estimate an overdispersion parameter. Let us introduce an overdispersion scaling parameter \(\phi\) such that \(E[Y_i|x_i]=\mu_i\), but \(V[Y_i|x_i]=\phi^2\,\sigma_i^2\), where $\sigma_i^2$ is the variance of Y|x for the given model from the exponential family of interest. 
+We can often identify overdispersion using the half-normal plot of the deviance residuals. Another approach is to estimate a dispersion parameter. For a generalized linear model, the variance of \(Y_i\)​ is determined by the assumed exponential-family distribution. To allow for additional variability, we introduce a dispersion parameter \(\phi\) such that
 
+\[
+E(Y_i|x_i)=\mu_i, 
+\]
+but
+\[
+Var⁡(Y_i|x_i)=\phi\,V(\mu_i),
+\]
+
+where \(V(\mu_i)\)  denotes the variance function of the assumed model. When \(\phi=1\), the assumed binomial or Poisson model is adequate. 
+Values \(\phi>1\) indicate overdispersion, while values \( \phi > 1 \) indicate underdispersion. 
 <BR><BR>
 
 For the IPO data, we estimate $\hat{\phi}=1.24$. There is little evidence of overdispersion, since $\hat{\phi}\approx 1$.  
@@ -8723,9 +8836,6 @@ counted.
 <BR><BR>
 
 
-
-
-
 <pre>
 > corn<-read.csv("corn.csv")
 > head(corn)
@@ -8781,6 +8891,19 @@ Let us consider fit the binomial regression model with quasi-likelihood estimati
 
 <BR><BR>
 
+<pre>
+> model.quasi<-glm(y/m~extract,weights=m,
++       family=quasibinomial(link="logit"),
++       data=corn)
+> summary(model)$dispersion
+[1] 4.409755
+</pre>
+
+
+
+
+<BR><BR>
+
 <img src="./plots/hnp5.png" alt="half-normal plot" >
 
 <BR><BR>
@@ -8798,7 +8921,31 @@ Quasi-binomial model
 <BR><BR>
 
 
-<b>The beta-binomial model:</b> An alternative model to the binomial model is to use a beta-binomial model. It is fit with maximum likelihood estimation. 
+<b>The beta-binomial model:</b> An alternative model to the binomial model is to use a beta-binomial model. 
+
+The binomial model assumes that all observations having the same predictors share the same probability of success \(\pi\). Thus, conditional on \(\pi\),
+\[
+Y\tilde \mbox{Binomial}(m,\pi).
+\]
+In practice, there may be unobserved factors that cause the probability of success to vary from one observational unit to another. To account for this extra source of variation, the beta-binomial model treats 
+\(\pi\) as a random variable rather than a fixed parameter.
+
+Specifically, we assume
+
+\[
+\pi\tilde \mbox{Beta}(\alpha,\beta),
+\]
+and, conditional on \(\pi\),
+
+\[
+Y∣\pi∼\mbox{Binomial(m,π).Y\mid \pi \sim \mathrm{Binomial}(m,\pi).Y∣π∼Binomial(m,π).
+\]
+
+Integrating over the beta distribution produces the beta-binomial distribution.
+
+<BR><BR>
+
+The model is fit with maximum likelihood estimation. 
 
 <pre>
 > library("aods3")

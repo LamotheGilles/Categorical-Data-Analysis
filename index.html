@@ -8460,7 +8460,7 @@ Here,
 \[
 r_i = \operatorname{sign}(y_i-\hat\mu_i) \sqrt{d_i},
 \]
-where $where d_i is the individual contribution to the deviance.$
+where where \(d_i\) is the individual contribution to the deviance.
 
 <BR><BR>
 
@@ -8502,12 +8502,8 @@ where $where d_i is the individual contribution to the deviance.$
 <b>Residual versus the fitted values:</b>
 
 
-For a generalized linear model, the deviance residuals satisfy
 
-\[
-E(r_i)\approx 0
-\]
-when the model is correctly specified. Consequently, if the fitted model is adequate, the residuals should fluctuate randomly around zero and should not exhibit any systematic pattern.
+Under a correctly specified model, deviance residuals should fluctuate randomly around zero. Consequently, if the fitted model is adequate, the residuals should fluctuate randomly around zero and should not exhibit any systematic pattern.
 
 <BR><BR>
 
@@ -8768,7 +8764,7 @@ Var⁡(Y_i|x_i)=\phi\,V(\mu_i),
 \]
 
 where \(V(\mu_i)\)  denotes the variance function of the assumed model. When \(\phi=1\), the assumed binomial or Poisson model is adequate. 
-Values \(\phi>1\) indicate overdispersion, while values \( \phi > 1 \) indicate underdispersion. 
+Values \(\phi>1\) indicate overdispersion, while values ( \( \phi\) less than 1) indicate underdispersion. 
 <BR><BR>
 
 For the IPO data, we estimate $\hat{\phi}=1.24$. There is little evidence of overdispersion, since $\hat{\phi}\approx 1$.  
@@ -8815,7 +8811,8 @@ AIC: NA
 Number of Fisher Scoring iterations: 5
 </pre>
 
-We can estimate $\phi$ by using the quasi-binomial family. The family is still a binomial distribution, except that we introduce the overdispersion parameter $\phi$ in the likelihood equations when estimating the parameters. This method is called quasi-likelihood estimation. 
+We can estimate $\phi$ by using the quasi-binomial family. The quasi-binomial model is not a full probability model. Instead, it specifies a mean and variance relationship and uses quasi-likelihood methods to estimate the regression coefficients.
+
 
 
 <BR><BR>
@@ -8925,7 +8922,7 @@ Quasi-binomial model
 
 The binomial model assumes that all observations having the same predictors share the same probability of success \(\pi\). Thus, conditional on \(\pi\),
 \[
-Y\tilde \mbox{Binomial}(m,\pi).
+Y\tilde \mbox{Binomial}(m,\pi). 
 \]
 In practice, there may be unobserved factors that cause the probability of success to vary from one observational unit to another. To account for this extra source of variation, the beta-binomial model treats 
 \(\pi\) as a random variable rather than a fixed parameter.
@@ -8933,15 +8930,15 @@ In practice, there may be unobserved factors that cause the probability of succe
 Specifically, we assume
 
 \[
-\pi\tilde \mbox{Beta}(\alpha,\beta),
+\pi \tilde \mbox{Beta}(\alpha,\beta),
 \]
 and, conditional on \(\pi\),
 
 \[
-Y∣\pi∼\mbox{Binomial(m,π).Y\mid \pi \sim \mathrm{Binomial}(m,\pi).Y∣π∼Binomial(m,π).
+Y \mid \pi \tilde \mbox{Binomial}(m,\pi). 
 \]
 
-Integrating over the beta distribution produces the beta-binomial distribution.
+Integrating over the beta distribution produces the beta-binomial distribution. Because the success probability is allowed to vary across experimental units, the beta-binomial distribution has a larger variance than the corresponding binomial distribution. Consequently, the beta-binomial model can accommodate overdispersion.
 
 <BR><BR>
 
